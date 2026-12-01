@@ -35,3 +35,6 @@
 /data/routes/owner-reviewed/G18.json text eol=crlf
 /data/routes/owner-reviewed/G19.json text eol=crlf
 /data/routes/owner-reviewed/G20.json text eol=crlf
+/data/geometry/sources/g11-g12-tunyuan-tianchi-owner-20261119.gpx text eol=lf
+/data/geometry/sources/pingfeng-owner-direction-20261120.gpx text eol=lf
+/data/geometry/sources/xueshan-osm-20261102.osm text eol=lf
