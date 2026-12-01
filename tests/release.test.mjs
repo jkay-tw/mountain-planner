@@ -22,7 +22,7 @@ test('v0.10.0 production modules match the release baseline and preserve storage
  const productionQuick=readFileSync(new URL('../js/quick-add.js',import.meta.url),'utf8');
  const previewQuick=readFileSync(new URL('../preview/js/quick-add.js',import.meta.url),'utf8');
  assert.ok(previewQuick.startsWith(productionQuick),'Production quick-add logic must stay intact in Preview');
- assert.match(source,/IS_PRODUCTION\?'v0\.10\.0'/);
+ assert.match(source,/IS_PRODUCTION\?'v0\.10\.1'/);
  assert.match(source,/mountain-planner\.global-autosave\.v1/);
  assert.doesNotMatch(source,/\(!IS_PRODUCTION\?/);
  assert.doesNotMatch(source,/if\(!IS_PRODUCTION\)try/);

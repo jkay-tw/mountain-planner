@@ -45,3 +45,6 @@ v0.9.0 (2026-11-06): production `index.html`, guide `guide.html`; accepted Previ
 
 
 v0.10.0 (2026-11-25): 經典路線、圖組起點、顯示管理與 GPX／路徑編輯整合。版本基點及回復資訊見 docs/v0.10.0_RELEASE.md。
+
+
+v0.10.1 (2026-12-01): GPX 比較匯入 25 MiB 修正；版本基點 v0.10.1，發布前回復點 v0.10.0（7c7ecbb）。詳見 docs/v0.10.1_RELEASE.md。
