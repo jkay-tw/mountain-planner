@@ -1,7 +1,7 @@
 import {bindNameEnter} from './name-enter.js';
 import {itineraryExportName} from './export-name.js';
 import {bindRouteDrag} from './route-drag.js';
-import {mountReview} from './osm-pilot-review.js?v=gpx-image-1';
+import {mountReview} from './osm-pilot-review.js?v=waypoint-card-4';
 import {joinLegCoordinates} from './dem-profile.js';
 import {attachOsmPlanner} from './osm-planner-integration.js?v=compactedit1123';
 import {addFreeImagery} from './free-imagery.js';
@@ -11,7 +11,7 @@ import {placeMapLabels} from './map-label-layout.js?v=daylabels1124';
 import {twd97Label} from './twd97.js?v=v0731';
 import {nodeAliases} from './node-aliases.js?v=aliases1';
 import {resolveItineraryGeometry,geometryToGpx,formatTerrain,terrainDistanceNote,renderTerrainProfile,terrainDayColor,distanceMeters} from './itinerary-geometry.js?v=shared-profile-heading';
-import {mountTrackImageExport} from './track-image-export.js?v=style-icons-2';
+import {mountTrackImageExport} from './track-image-export.js?v=drag-pan-1';
 
 // Optional path edits use the host editor callback; map failure must not block the DAY editor.
 export function createItineraryMap({host,getDays,getTripName=()=>'',getRoute=()=>null,initialData=null,getNode=()=>null,getExportName=(ext,options)=>itineraryExportName({dayCount:getDays().length},ext,options),onChange=()=>{},onRenameManual=()=>{},onDeleteManual=()=>{}}){

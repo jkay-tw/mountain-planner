@@ -20,6 +20,8 @@ button{border:0;border-radius:8px;padding:9px 12px;background:var(--accent);colo
 
 /* v0.6 layout refresh */
 .app-header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:start;margin-bottom:12px}
+.app-header{background:#faf6ec url('../assets/mountain-header.svg?v=soft-4') right bottom/52% 145% no-repeat;border:1px solid #e1e4d8;border-radius:12px;padding:16px}
+.app-header .title-block{position:relative;background:transparent}
 .title-block{min-width:0}.version-badge{margin-left:7px;font-size:10px;letter-spacing:.04em;color:#5f6c62;background:#eef2ee;border:1px solid #d9e1da;border-radius:999px;padding:2px 6px;text-transform:none}
 .desktop-tools{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.toolbar-row,.copy-row{display:flex;align-items:center;gap:6px}.compact-tool{padding:7px 9px;font-size:12px}.compact-source{padding:7px 9px;font-size:12px}
 .header-more,.global-menu{position:relative}.header-more>summary,.global-menu>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;width:34px;height:32px;border-radius:8px;background:#edf1ed;color:#455048;font-weight:800}.header-more>summary::-webkit-details-marker,.global-menu>summary::-webkit-details-marker{display:none}
