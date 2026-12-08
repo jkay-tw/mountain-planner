@@ -31,7 +31,7 @@ const $=id=>document.getElementById(id);
 const IS_PRODUCTION=document.body.dataset.mode==='production';
 const IS_DEMO=!IS_PRODUCTION&&new URLSearchParams(location.search).get('demo')==='xueshan';
 const STORAGE_KEY=IS_PRODUCTION?'mountain-planner.global-autosave.v1':'mountain-planner.idea003-autosave.v1';
-const APP_VERSION=IS_PRODUCTION?'v0.10.2':'v0.10.2 Preview';
+const APP_VERSION=IS_PRODUCTION?'v0.10.3':'v0.10.3 Preview';
 const COLLAPSE_KEY=IS_PRODUCTION?'mountain-planner.collapsed-days.v1':'mountain-planner.unified-preview-collapsed.v0711';
 let collapsedDays=new Set();
 let manifest,route=null,nodes=[],days=[],drag=null,tripStartDate='',tripName='',scope='';
@@ -87,7 +87,7 @@ async function init(){
   bindGlobal();
   classicUi=await mountClassicRoutes({graph:route,datasets:loadedRouteDatasets,geometry:terrainData,getDays:()=>days,newDay,uid,onPickerChange:refreshNodePickers,onApply:prepared=>{days=[prepared];$('dayCount').value='1';render();toast('已套用候選路線，請核對走法；可使用復原還原。');}});
   render(false);saveAutosave(false);checkpoint();
-  if($('itineraryGeometry'))import('./itinerary-map.js?v=style-icons-2')
+  if($('itineraryGeometry'))import('./itinerary-map.js?v=drag-pan-1')
     .then(({createItineraryMap})=>{itineraryMap=createItineraryMap({host:$('itineraryGeometry'),getDays:()=>days,getTripName:()=>tripName,getRoute:()=>route,initialData:terrainData,getNode:id=>route?.nodes.find(n=>n.id===id),getExportName:exportName,onChange:()=>render(),onDeleteManual:id=>{for(const d of days){const index=d.items.findIndex(x=>x.type==='manual-location'&&x.id===id);if(index>=0){removeItem(d,index);break}}},onRenameManual:(id,name)=>{for(const d of days){const item=d.items.find(x=>x.type==='manual-location'&&x.id===id);if(item){if(last(d)?.id===item.id)unlinkNextIfEndpointChanges(d);item.name=name.trim()||'手動節點';render();break}}}})})
     .catch(error=>{$('itineraryGeometry').textContent='地圖載入失敗：'+error.message});
 }

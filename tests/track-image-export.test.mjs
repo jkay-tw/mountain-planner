@@ -42,3 +42,9 @@ test('drawing keeps background transparent and switches route styles and labels 
  strokes.length=0;texts.length=0;drawTrackImage(canvas,data,{nodes:false,title:true,separate:false,font:'test'},['blue','red']);
  assert.deepEqual(strokes.map(s=>s.color),['#254936','#254936']);assert.deepEqual(strokes[1].dash,[]);assert.ok(texts.includes('山行'));assert.ok(!texts.includes('甲'));
 });
+
+test('hidden itinerary names are excluded while their route remains',()=>{
+ const latest={days:[{dayIndex:0,features:[feature(0)],gaps:[]}],waypoints:[{nodeId:'a',name:'甲',coordinate:[121,24]},{nodeId:'b',name:'乙',coordinate:[121.01,24.01]}],unlocated:[]};
+ const data=trackImageData({latest,days:[{items:[{type:'location',nodeId:'a',showInTable:false},{type:'location',nodeId:'b'}]}],hiddenDays:new Set(),tripName:''});
+ assert.deepEqual(data.nodes.map(n=>n.name),['乙']);assert.equal(data.features.length,1);
+});

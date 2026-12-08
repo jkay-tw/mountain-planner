@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 180" preserveAspectRatio="none">
+ <defs><linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".4" stop-color="white" stop-opacity=".7"/><stop offset=".75" stop-color="white"/></linearGradient><mask id="leftfade"><rect width="600" height="180" fill="url(#fade)"/></mask><path id="fir" d="M0 0 C-2 8-5 11-9 16 Q-5 16-3 14 C-6 20-11 24-15 27 Q-10 28-6 25 C-10 32-16 36-21 39 Q-16 41-10 37 C-13 42-19 46-24 48 Q-14 50-4 48 L-3 54 L3 54 L4 48 Q14 50 24 48 C19 46 13 42 10 37 Q16 41 21 39 C16 36 10 32 6 25 Q10 28 15 27 C11 24 6 20 3 14 Q5 16 9 16 C5 11 2 8 0 0Z"/></defs>
+ <g mask="url(#leftfade)">
+  <path d="M0 180Q72 164 110 151T185 145Q222 145 250 130T315 133Q345 142 381 120T445 126Q492 151 535 117T600 108V180Z" fill="#eddcc1" opacity=".65"/>
+  <path d="M0 180Q105 171 164 164T255 156Q298 160 340 146T408 147Q449 154 487 136T546 137Q575 145 600 129V180Z" fill="#d8d8bc" opacity=".65"/>
+  <path d="M0 180Q120 176 203 169T330 166Q399 170 451 157T530 154Q570 160 600 146V180Z" fill="#b8c7a3" opacity=".55"/>
+  <g fill="#9eae87" opacity=".42"><use href="#fir" transform="translate(442 139) scale(.48)"/><use href="#fir" transform="translate(465 129) scale(.66)"/><use href="#fir" transform="translate(490 119) scale(.82)"/><use href="#fir" transform="translate(519 106) scale(1.05)"/><use href="#fir" transform="translate(548 117) scale(.89)"/><use href="#fir" transform="translate(576 128) scale(.7)"/></g>
+ </g>
+</svg>

@@ -11,7 +11,7 @@ test('production entry uses reviewed global editor while preview remains separat
  assert.match(html,/data-mode="production"/);
  const scriptHash=createHash('sha256').update(source.replace(/\r\n/g,'\n')).digest('hex').slice(0,12);
  assert.ok(html.includes('js/unified-editor.js?v=geo'+scriptHash),'production script cache reflects current source');
- assert.match(html,/css\/style.css\?v=tripname1/);
+ assert.match(html,/css\/style.css\?v=mountain-soft-5/);
  assert.doesNotMatch(preview,/data-mode="production"/);
  assert.match(html,/id="itineraryGeometry"/);assert.doesNotMatch(source,/if\(!IS_PRODUCTION&&\$\('itineraryGeometry'\)\)/);
  assert.match(source,/migrateLegacyPlanDays\(restoredDays/);
@@ -24,7 +24,7 @@ test('v0.10.0 production modules match the release baseline and preserve storage
  const productionQuick=readFileSync(new URL('../js/quick-add.js',import.meta.url),'utf8');
  const previewQuick=readFileSync(new URL('../preview/js/quick-add.js',import.meta.url),'utf8');
  assert.ok(previewQuick.startsWith(productionQuick),'Production quick-add logic must stay intact in Preview');
- assert.match(source,/IS_PRODUCTION\?'v0\.10\.2'/);
+ assert.match(source,/IS_PRODUCTION\?'v0\.10\.3'/);
  assert.match(source,/mountain-planner\.global-autosave\.v1/);
  assert.doesNotMatch(source,/\(!IS_PRODUCTION\?/);
  assert.doesNotMatch(source,/if\(!IS_PRODUCTION\)try/);
