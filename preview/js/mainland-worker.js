@@ -1,7 +1,7 @@
 import {MainlandNetwork} from './mainland-network.js?v=manualprompt1123';
 import {routeIntervals,rememberIntervals} from './control-routing.js';
 import {MainlandDem} from './mainland-dem.js';
-import {estimateGpxDem} from './gpx-dem-profile.js';
+import {estimateGpxDem} from './gpx-dem-profile.js?v=horizontal-profile';
 const dem=new MainlandDem();
 const network=new MainlandNetwork();let queue=Promise.resolve();const latest=new Map();
 self.onmessage=({data:request})=>{if(request.key)latest.set(request.key,request.id);queue=queue.catch(()=>{}).then(async()=>{

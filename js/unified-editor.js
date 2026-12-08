@@ -5,7 +5,7 @@ import {classicSplitIssue} from './classic-route-geometry.js';
 import {normalizeDayDisplay,displayCount,openDayDisplay} from './day-display.js?v=idea002p4';
 import {bindNameEnter} from './name-enter.js';
 import {markDestinationBatch,removeDestinationItem,hiddenEndpointNotice} from './itinerary-endpoints.js';
-import {visibleTimelineRows,aggregateTerrain} from './path-editor.js';
+import {visibleTimelineRows,aggregateTerrain} from './path-editor.js?v=distance3d1203';
 import {captureScrollAnchor,restoreScrollAnchor} from './scroll-anchor.js?v=v088';
 import {bindMobileTouchSort,insertionIndex} from './mobile-touch-sort.js?v=v090';
 import {normalizeTimeInput} from './time-input.js?v=mobile1';
@@ -15,14 +15,14 @@ import {bindProfileExports} from './profile-export.js?v=v084';
 import {makeDemoDays} from './demo-itinerary.js?v=segments1';
 import {directionalQuickAdd,appendQuickPath,quickAddEstimatedMinutes} from './quick-add.js?v=v090';
 import {renderQuickTopologySvg} from './quick-topology.js?v=aliases1';
-import {dayTerrain,formatTerrain,renderTerrainProfile} from './itinerary-geometry.js?v=idea002p2';
+import {dayTerrain,formatTerrain,renderTerrainProfile,terrainDistanceNote,terrainMetrics,unsplitTerrainSpans,unsplitTerrainNote} from './itinerary-geometry.js?v=shared-profile-heading';
 import {createTabAutosave} from './tab-autosave.js?v=v0725';
 import {loadManifest,loadRoute} from './data-loader.js';
 import {allNodes,shortestPath,uid,round2,edgeActual,referenceMinutes,setEdgeCoefficient,selectEdgeReference,adoptLegacyCoefficients,buildTimeline,summarizeDay,recalcConnections,formatDuration,missingSegments,canDeleteItem,normalizeDay,retargetSplitIncoming,ownerTimedConnection,incomingForSegment} from './planner.js?v=segments1';
 import {validatePlan} from './validation.js?v=segments1-idea002p4';
 import {addRouteIdentity,migrateDaysToNodeIds,findNodeById} from './node-identity.js?v=review20261112b';
 import {migrateLegacyPlanDays} from './legacy-plan-migration.js?v=review20261112b';
-import {exportExcel} from './exporter.js?v=tripname2-idea002p2';
+import {exportExcel} from './exporter.js?v=profile-and-spans';
 import {filterLocations,searchLocationLabel} from './node-browser.js?v=owner1123';
 import {nodeAliases,showNodeAliases} from './node-aliases.js?v=aliases1';
 import {mergeReviewedRoutes,nodesInScope,appendDisconnectedNode} from './global-route.js?v=owner1123';
@@ -31,7 +31,7 @@ const $=id=>document.getElementById(id);
 const IS_PRODUCTION=document.body.dataset.mode==='production';
 const IS_DEMO=!IS_PRODUCTION&&new URLSearchParams(location.search).get('demo')==='xueshan';
 const STORAGE_KEY=IS_PRODUCTION?'mountain-planner.global-autosave.v1':'mountain-planner.idea003-autosave.v1';
-const APP_VERSION=IS_PRODUCTION?'v0.10.1':'v0.10.1 Preview';
+const APP_VERSION=IS_PRODUCTION?'v0.10.2':'v0.10.2 Preview';
 const COLLAPSE_KEY=IS_PRODUCTION?'mountain-planner.collapsed-days.v1':'mountain-planner.unified-preview-collapsed.v0711';
 let collapsedDays=new Set();
 let manifest,route=null,nodes=[],days=[],drag=null,tripStartDate='',tripName='',scope='';
@@ -87,8 +87,8 @@ async function init(){
   bindGlobal();
   classicUi=await mountClassicRoutes({graph:route,datasets:loadedRouteDatasets,geometry:terrainData,getDays:()=>days,newDay,uid,onPickerChange:refreshNodePickers,onApply:prepared=>{days=[prepared];$('dayCount').value='1';render();toast('已套用候選路線，請核對走法；可使用復原還原。');}});
   render(false);saveAutosave(false);checkpoint();
-  if($('itineraryGeometry'))import('./itinerary-map.js?v=gpx25mib1201')
-    .then(({createItineraryMap})=>{itineraryMap=createItineraryMap({host:$('itineraryGeometry'),getDays:()=>days,getRoute:()=>route,initialData:terrainData,getNode:id=>route?.nodes.find(n=>n.id===id),getExportName:exportName,onChange:()=>render(),onDeleteManual:id=>{for(const d of days){const index=d.items.findIndex(x=>x.type==='manual-location'&&x.id===id);if(index>=0){removeItem(d,index);break}}},onRenameManual:(id,name)=>{for(const d of days){const item=d.items.find(x=>x.type==='manual-location'&&x.id===id);if(item){if(last(d)?.id===item.id)unlinkNextIfEndpointChanges(d);item.name=name.trim()||'手動節點';render();break}}}})})
+  if($('itineraryGeometry'))import('./itinerary-map.js?v=style-icons-2')
+    .then(({createItineraryMap})=>{itineraryMap=createItineraryMap({host:$('itineraryGeometry'),getDays:()=>days,getTripName:()=>tripName,getRoute:()=>route,initialData:terrainData,getNode:id=>route?.nodes.find(n=>n.id===id),getExportName:exportName,onChange:()=>render(),onDeleteManual:id=>{for(const d of days){const index=d.items.findIndex(x=>x.type==='manual-location'&&x.id===id);if(index>=0){removeItem(d,index);break}}},onRenameManual:(id,name)=>{for(const d of days){const item=d.items.find(x=>x.type==='manual-location'&&x.id===id);if(item){if(last(d)?.id===item.id)unlinkNextIfEndpointChanges(d);item.name=name.trim()||'手動節點';render();break}}}})})
     .catch(error=>{$('itineraryGeometry').textContent='地圖載入失敗：'+error.message});
 }
 
@@ -411,7 +411,7 @@ function renderDay(d,i){
   (s.missing?'<div class="missing-warning">尚有 '+s.missing+' 個手動路段未填時間；後續時間無法計算。</div>':'')+
   '<div class="table-display-tools"><button class="manage-display" type="button" aria-label="管理顯示節點" title="管理顯示節點：全部／重要／自訂">管理顯示節點 '+visibility.shown+'／'+visibility.total+'</button></div>'+
   '<div class="timeline">'+renderTimeline(d)+'</div>'+
-  '<div class="day-footer">'+(true?'<div class="terrain-daily"><p class="terrain-summary">'+esc(formatTerrain(terrain,{partial:!!terrain?.gaps.length}))+'</p><button class="show-profile secondary" type="button" aria-expanded="'+openProfiles.has(d.id)+'">'+(openProfiles.has(d.id)?'收合高度剖面':'查看高度剖面')+'</button></div>'+(openProfiles.has(d.id)?'<div class="day-profile">'+(terrain?renderTerrainProfile(terrain):'<p>地形資料未載入。</p>')+'</div>':''):'')+'<textarea class="day-note" placeholder="Day '+(i+1)+' 備註">'+esc(d.note||'')+'</textarea></div></article>';
+  '<div class="day-footer">'+(true?'<div class="terrain-daily"><p class="terrain-summary">'+esc(formatTerrain(terrain,{partial:!!terrain?.gaps.length}))+(terrain?'<small class="distance-note">'+esc(terrainDistanceNote(terrain))+'</small>':'')+'</p><button class="show-profile secondary" type="button" aria-expanded="'+openProfiles.has(d.id)+'">'+(openProfiles.has(d.id)?'收合高度剖面':'查看高度剖面')+'</button></div>'+(openProfiles.has(d.id)?'<div class="day-profile">'+(terrain?renderTerrainProfile(terrain):'<p>地形資料未載入。</p>')+'</div>':''):'')+'<textarea class="day-note" placeholder="Day '+(i+1)+' 備註">'+esc(d.note||'')+'</textarea></div></article>';
 }
 
 // Both native desktop drag/drop and touch gestures use the same safe reorder.
@@ -429,11 +429,18 @@ function moveTimelineItem(d, from, slot) {
 }
 
 // Keep distance/ascent/descent intact when a narrow screen needs to wrap.
-function terrainSegmentHtml(feature,bridged=false){
-  if(bridged)return '<span class="terrain-status">路徑連續・分段待定位</span>';
-  const context=feature?.intermediateCoordinatesUnknown?'<span class="terrain-context">跨未定位點合計：</span>':'';
-  const parts=formatTerrain(feature).replace('上升 ','↗ ').replace('下降 ','↘ ').split(' · ');
-  return context+parts.map(part=>'<span class="terrain-metric">'+esc(part)+'</span>').join(' ');
+function terrainSegmentHtml(feature,bridged,visibleIds){
+  if(bridged&&!feature)return '—';
+  if(!feature)return '<span class="terrain-status">地形資料未收錄</span>';
+  const context=feature.manual||feature.features?.some(f=>f.manual)?'含手動畫線':'';
+  const {ascentMeters,descentMeters}=feature.features?feature:terrainMetrics([feature]);
+  const elevation=value=>Number.isFinite(value)?Math.round(value)+' m':'—';
+  const spans=unsplitTerrainSpans(feature.features||[feature],visibleIds);
+  const scope=spans.length?'<details class="terrain-span-detail"><summary>全段起訖</summary>'+
+    spans.map(span=>'<div>'+esc(unsplitTerrainNote(span))+'</div>').join('')+'</details>':'';
+  return (context?'<span class="terrain-context">'+context+'：</span>':'')+
+    '<span class="terrain-metric">'+(feature.distanceMeters/1000).toFixed(2)+' km</span>'+
+    '<span class="terrain-metric">↑'+elevation(ascentMeters)+'　↓'+elevation(descentMeters)+'</span>'+scope;
 }
 // Keep the water toggle immediately after the location's last characters,
 // including when the location wraps to a second line.
@@ -446,11 +453,12 @@ function renderPlaceLabel(name,nodeId){
 }
 function renderTimeline(d){
   const rows=visibleTimelineRows(buildTimeline(d).rows,d);
+  const visibleIds=new Set(rows.map(row=>row.id));
   const terrain=dayTerrain(d,terrainData),terrainByItem=new Map((terrain?.features||[]).map(f=>[f.toItemId,(terrain.features.filter(x=>x.toItemId===f.toItemId).length>1?aggregateTerrain(terrain.features,[f.toItemId]):f)]));
   const bridgedItems=new Set((terrain?.features||[]).filter(f=>f.intermediateCoordinatesUnknown).flatMap(f=>f.viaItemIds));
   if(!rows.length)return '<div class="empty">'+(route?'直接選擇第一個行程點；它就是當日的起點。':'請先選擇上河圖群組。')+'</div>';
   const endpointNotice=hiddenEndpointNotice(d);
-  let html=(endpointNotice?'<p class="endpoint-notice" role="status">'+esc(endpointNotice)+'</p>':'')+(true?'<div class="itinerary-head"><span class="head-identity"><span>地點</span><span>抵達</span></span><span>規劃時間</span><span>距離／升降</span><span>備註</span><span></span></div>':'')+'<div class="drop-zone" data-drop="0"></div>';
+  let html=(endpointNotice?'<p class="endpoint-notice" role="status">'+esc(endpointNotice)+'</p>':'')+(true?'<div class="itinerary-head"><span class="head-identity"><span>地點</span><span>抵達</span></span><span>規劃時間</span><span>水平距離／升降</span><span>備註</span><span></span></div>':'')+'<div class="drop-zone" data-drop="0"></div>';
   rows.forEach(r=>{
     const idx=d.items.findIndex(x=>x.id===r.id);
     if(r.type==='rest'){
@@ -481,7 +489,7 @@ function renderTimeline(d){
       '<div class="row-identity"><div class="place '+(manual?'':'place-inline')+'">'+placeName+'</div>'+
       '<div class="arrival">'+r.arrival+'</div></div>'+
       '<div class="row-metrics"><div class="route-info">'+routeInfo+'</div>'+
-      (true?'<div class="terrain-cell" title="沿山徑距離、累積上升與累積下降（估算）">'+(e?terrainSegmentHtml(r.aggregate?aggregateTerrain(terrain?.features||[],r.aggregateItemIds):terrainByItem.get(r.id),bridgedItems.has(r.id)):'—')+'</div>':'')+'</div>'+
+      (true?'<div class="terrain-cell" title="沿山徑距離、累積上升與累積下降（估算）">'+(e?terrainSegmentHtml(r.aggregate?aggregateTerrain(terrain?.features||[],r.aggregateItemIds):terrainByItem.get(r.id),bridgedItems.has(r.id),visibleIds):'—')+'</div>':'')+'</div>'+
       '<div class="terrain-note"><input class="note-input" data-index="'+idx+'" placeholder="備註" value="'+esc(r.note||'')+'">'+'</div>'+
       menuHtml(idx,false,!!r.incoming,canDeleteItem(d,idx))+'</div>';
     }

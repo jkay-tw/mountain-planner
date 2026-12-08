@@ -1,3 +1,4 @@
+import {sumDistances} from './distance-3d.js';
 import {moveDetour,applyDetour} from './local-detour.js';
 import {rememberIntervals} from './control-routing.js';
 import {seedRouteEdit} from './route-edit-operations.js';
@@ -150,5 +151,5 @@ export function aggregateTerrain(features,ids){
  const chosen=features.filter(f=>ids.includes(f.toItemId));
  if(!chosen.length)return null;
  const metric=sign=>chosen.some(f=>!f.profile||f.profile.some(p=>!Number.isFinite(p[1])))?null:chosen.reduce((n,f)=>n+f.profile.slice(1).reduce((a,p,i)=>a+Math.max(0,sign*(p[1]-f.profile[i][1])),0),0);
- return {features:chosen,distanceMeters:chosen.reduce((n,f)=>n+f.distanceMeters,0),ascentMeters:metric(1),descentMeters:metric(-1)};
+ return {...sumDistances(chosen),features:chosen,distanceMeters:chosen.reduce((n,f)=>n+f.distanceMeters,0),ascentMeters:metric(1),descentMeters:metric(-1)};
 }
