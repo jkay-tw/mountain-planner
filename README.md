@@ -2,21 +2,25 @@
 
 以台灣上河步程資料為基礎的靜態網頁行程規劃工具。
 
-- [開啟正式版 v0.10.1](https://jkay-tw.github.io/mountain-planner/)
-- [開啟 功能預覽](https://jkay-tw.github.io/mountain-planner/preview/unified-editor.html?v=v0101)
+- [開啟正式版 v0.10.2](https://jkay-tw.github.io/mountain-planner/)
+- [v0.10.2 發布說明](docs/v0.10.2_RELEASE.md)
+- [開啟 功能預覽](https://jkay-tw.github.io/mountain-planner/preview/unified-editor.html?v=v0102)
 - [v0.10.1 發布說明](docs/v0.10.1_RELEASE.md)
 - [v0.10.0 發布說明](docs/v0.10.0_RELEASE.md)
 - [2026-11-07 試算表節點座標、路徑與高程更新](docs/SHEET_COORDINATE_UPDATE_20261107.md)
 - [2026-11-06 G04 岔路資料更新：座標、OSM 路徑與 DEM 同步](docs/G04_COORDINATE_SYNC_20261106.md)
-- [圖文使用說明](https://jkay-tw.github.io/mountain-planner/guide.html?v=v0101)
+- [圖文使用說明](https://jkay-tw.github.io/mountain-planner/guide.html?v=v0102)
 - [v0.8 功能、資料範圍與驗收](docs/v0.8_RELEASE.md)
 - [v0.8.1 座標、連續路徑與剩餘資料缺口](docs/v0.8.1_COORDINATE_UPDATE_20261104.md)
 - [補座標的局部更新流程](docs/COORDINATE_UPDATE_WORKFLOW.md)
 - [快速加入路網小地圖／座標同步交接（2026-11-05）](docs/QUICK_MAP_COORDINATE_SYNC_20261105.md)
-- 應用程式版本：`v0.10.1`；G04 座標與圖資資料補丁於 2026-11-06 完成來源重算及驗證，更新詳見上方紀錄。
+- 應用程式版本：`v0.10.2`；G04 座標與圖資資料補丁於 2026-11-06 完成來源重算及驗證，更新詳見上方紀錄。
 - [專案導覽與測試指令](docs/PROJECT_GUIDE.md)
 
 ## 主要功能
+
+- 行程與匯入 GPX 可輸出透明軌跡 PNG，支援獨立文字樣式、位置拖曳、複製與下載；GPX 來源維持分段及原始路點。
+- 行程與 GPX 區分水平距離和含坡度距離；高程不足時顯示已知部分，不將缺失高程視為零。
 
 - 在同一套路網中瀏覽已收錄的 G02～G20 路線群組，切換圖組不清空行程。
 - 依已收錄的有方向步行路段尋路，新路段依加入時的每日預設係數固定，可逐段調整係數並切換一般／慢速／重裝參考時間；無上河時間的路段可手動估時。

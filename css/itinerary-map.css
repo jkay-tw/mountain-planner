@@ -417,3 +417,51 @@
 .path-popup button,.path-popup button:last-child{font-size:13px;font-weight:600}
 
 .gpx-waypoint-labels{overflow-wrap:anywhere}
+
+.distance-note{display:block;flex-basis:100%;font-size:.75rem;font-weight:400;color:#596d66;line-height:1.45;white-space:normal}
+.gpx-profile-details{margin:4px;color:#596d66;font-size:12px;overflow-wrap:anywhere}
+.gpx-profile-details summary{cursor:pointer}
+
+/* Keep on-screen distances readable independently of the chart width. */
+.gpx-profile-heading{display:block;margin:4px 6px 2px;padding-inline-start:10px;border-inline-start:4px solid #8c459a}
+.gpx-profile-title{font-size:.9375rem;font-weight:650;color:#243a31;line-height:1.4}
+.gpx-profile-distance{font-size:.875rem;color:#182f28;line-height:1.45}
+.gpx-profile-heading>.distance-note{font-size:.8125rem}
+.terrain-span-detail{color:#53665a;font-size:.75rem;max-width:100%;overflow-wrap:anywhere}
+.terrain-span-detail>summary{cursor:pointer;white-space:nowrap}
+.terrain-summary,.timeline .it-row .row-metrics>.terrain-cell,.geometry-summary>[data-status],.geometry-summary .geometry-legend label{font-size:.875rem}
+.terrain-summary{line-height:1.45}
+.day-profile .profile-chart-scroll svg,.terrain-profiles .profile-chart-scroll svg,.gpx-profile-card .profile-chart-scroll svg{max-width:920px;margin-inline:auto}
+
+.track-image-export{box-sizing:border-box;width:min(960px,96vw);max-width:none;max-height:92vh;margin:auto;padding:12px;border:1px solid #d6e2d9;border-radius:12px;overflow:auto;color:#243d35}
+.track-image-export::backdrop{background:rgba(20,35,26,.55)}
+.track-image-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.track-image-header h2{font-size:1.15rem;margin:0}
+.track-image-export summary{cursor:pointer;font-weight:650}
+.track-image-options{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:6px 0}
+.track-image-options label{display:flex;align-items:center;gap:5px}
+.track-image-options input{width:auto;min-height:0}
+.track-image-options input[type=number]{width:5em}
+.track-image-options input[type=color]{width:3em;height:2em;padding:2px}
+.track-image-options select{width:auto;max-width:100%}
+.track-image-style{margin:4px 0;padding:4px 8px;border:1px solid #d6e2d9;border-radius:6px}
+.track-image-style[hidden]{display:none}
+.track-image-tabs{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
+.track-image-export .track-image-tabs button{border:1px solid transparent;font-weight:650}
+.track-image-export .track-image-tabs [data-tab="title"]{background:#edf5e9;color:#285037}
+.track-image-export .track-image-tabs [data-tab="node"]{background:#e9f2f9;color:#28506b}
+.track-image-export .track-image-tabs [aria-selected="true"]{border-color:currentColor;box-shadow:inset 0 -3px currentColor}
+.track-image-style[data-style-panel="title"]{background:#edf5e9;border-color:#cbdcc6}
+.track-image-style[data-style-panel="node"]{background:#e9f2f9;border-color:#c7dbe9}
+.track-image-export p{font-size:12px;color:#53665a;margin:5px 0;line-height:1.35;overflow-wrap:anywhere}
+.track-image-export .geometry-actions{margin:5px 0;gap:6px;justify-content:flex-start}
+.track-image-export button{padding:5px 10px;min-height:32px}
+.track-image-export [data-image-copy]{background:#fff;color:#254936;border:1px solid #254936}
+.track-image-export [data-image-save]{background:#254936;color:#fff;border:1px solid #254936}
+.track-image-export .track-ui-icon{display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-3px;flex:none}
+.track-image-export [data-reset-title],.track-image-export [data-reset-title]+button,.track-image-export [data-close]{background:#edf0ed;color:#344b3d;border:1px solid #ccd6ce}
+.track-image-export button:focus-visible{outline:3px solid #d18a2d;outline-offset:2px}
+.track-image-source-info{margin-top:8px}
+.track-image-preview{max-width:800px;background-color:#fff;background-image:linear-gradient(45deg,#e8ece9 25%,transparent 25%),linear-gradient(-45deg,#e8ece9 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e8ece9 75%),linear-gradient(-45deg,transparent 75%,#e8ece9 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0}
+.track-image-preview canvas{display:block;width:100%;height:auto;touch-action:none}
+@media(max-width:600px){.track-image-export{width:100vw;max-height:100dvh;height:100dvh;border-radius:0;padding:12px}}

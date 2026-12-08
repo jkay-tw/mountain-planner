@@ -1,3 +1,5 @@
+import {renderProfileHeading} from './profile-heading.js';
+import {profileDistance,sumDistances} from './distance-3d.js';
 import {attachmentPath} from './network-attachment.js';
 import {classicGeometryMatch} from './classic-route-geometry.js';
 import {applyDemSnapshots} from './dem-profile.js';
@@ -127,10 +129,12 @@ export function resolveItineraryGeometry(days,data){
       }
     }
     applyDemSnapshots(items,features);
+    for(const feature of features)Object.assign(feature,profileDistance(feature.profile,feature.distanceMeters));
     const distance=features.reduce((n,f)=>n+f.distanceMeters,0);
     const metrics=terrainMetrics(features);
-    result.days.push({dayIndex,features,gaps,profileNodes:itineraryProfileNodes(items,features,known,data),distanceMeters:distance,...metrics});result.distanceMeters+=distance;
+    result.days.push({dayIndex,features,gaps,profileNodes:itineraryProfileNodes(items,features,known,data),distanceMeters:distance,...sumDistances(features),...metrics});result.distanceMeters+=distance;
   });
+  Object.assign(result,sumDistances(result.days.flatMap(day=>day.features)));
   return result;
 }
 
@@ -171,10 +175,22 @@ export function terrainMetrics(features){
   for(const f of features)for(let i=1;i<f.profile.length;i++){const dz=f.profile[i][1]-f.profile[i-1][1];ascentMeters+=Math.max(0,dz);descentMeters+=Math.max(0,-dz)}
   return {ascentMeters,descentMeters};
 }
+export function unsplitTerrainSpans(features,visibleIds){
+ return features.filter(f=>f.intermediateCoordinatesUnknown&&f.viaItemIds?.some(id=>visibleIds.has(id)));
+}
+export function unsplitTerrainNote(feature){
+ return `${feature.from}至${feature.to}全段 ${(feature.distanceMeters/1000).toFixed(2)} km`;
+}
+export function terrainDistanceNote(value){
+ if(!value)return '';
+ return Number.isFinite(value.distance3dMeters)
+  ?'含坡度距離約 '+(value.distance3dMeters/1000).toFixed(2)+' km（地形高程估算）'
+  :'含坡度距離資料不完整'+(value.knownDistance3dMeters>0?'（已知 '+(value.knownDistance3dMeters/1000).toFixed(2)+' km）':'');
+}
 export function formatTerrain(value,{partial=false}={}){
   if(!value)return '地形資料未收錄';
   const m=value.features?value: {...value,...terrainMetrics([value])};
-  return `${m.features?.some(f=>f.manual)||m.manual?'含手動水平距離・':''}${partial?'已知部分':'約'} ${(m.distanceMeters/1000).toFixed(2)} km · 上升 ${m.ascentMeters===null?'未取得':Math.round(m.ascentMeters)+' m'} · 下降 ${m.descentMeters===null?'未取得':Math.round(m.descentMeters)+' m'}`;
+  return `${m.features?.some(f=>f.manual)||m.manual?'含手動畫線・':''}${partial?'已知部分・':''}水平距離 ${(m.distanceMeters/1000).toFixed(2)} km · 上升 ${m.ascentMeters===null?'未取得':Math.round(m.ascentMeters)+' m'} · 下降 ${m.descentMeters===null?'未取得':Math.round(m.descentMeters)+' m'}`;
 }
 export function dayTerrain(day,data){return data?resolveItineraryGeometry([day],data).days[0]:null}
 // Features describe source pieces (including access legs), not itinerary visits.
@@ -238,6 +254,7 @@ export function layoutProfileLabels(nodes,total,curve=[]){
  return {numbered:false,boxes};
 }
 export function renderTerrainProfile(day){
+ const distanceNote=terrainDistanceNote(day);
  const features=day.features.filter(f=>f.profile?.some(p=>Number.isFinite(p[1])));if(!features.length)return '<p>沒有可繪製的高度資料。</p>';
  const zs=[...features.flatMap(f=>f.profile.map(p=>p[1]).filter(Number.isFinite)),...profileNodeRows(day).map(n=>n.elevationMeters).filter(Number.isFinite)],lo=Math.floor(zs.reduce((a,b)=>Math.min(a,b),Infinity)/100)*100,hi=Math.max(lo+100,Math.ceil(zs.reduce((a,b)=>Math.max(a,b),-Infinity)/100)*100),total=day.distanceMeters||1;
  const X=d=>60+700*d/total,Y=z=>300-200*(z-lo)/(hi-lo),allNodes=profileNodeRows(day),nodes=allNodes.filter(n=>Number.isFinite(n.distanceMeters));
@@ -263,6 +280,6 @@ export function renderTerrainProfile(day){
  const top=-14,compact=nodes.length<=3&&!layout.numbered,chartShift=compact?45:0;
  const bottom=(layout.numbered?Math.max(340,348+Math.ceil(nodes.length/3)*38):432)-chartShift;
  const titleTop=-80,dayNumber=(day.dayIndex||0)+1;
- const summary=`${(day.distanceMeters/1000).toFixed(2)} km   ↗ ${(day.ascentMeters==null?'無資料':Math.round(day.ascentMeters))} m   ↘ ${(day.descentMeters==null?'無資料':Math.round(day.descentMeters))} m${day.gaps.length?'（已知部分）':''}`;
- return `<section class="profile-card"><div class="profile-export-actions"><button type="button" class="secondary" data-profile-export="copy">複製圖片</button><button type="button" class="secondary" data-profile-export="download">下載 PNG</button><span role="status" data-profile-export-status></span></div><div class="profile-chart-scroll"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${titleTop} 800 ${bottom-titleTop}" role="img" aria-label="Day ${dayNumber} 高度剖面圖" style="font-family:system-ui,'Noto Sans TC',sans-serif"><rect x="0" y="${titleTop}" width="800" height="${bottom-titleTop}" rx="12" fill="#fff"/><rect x="20" y="${top-42}" width="5" height="32" rx="2" fill="${color}"/><text x="36" y="${top-24}" font-size="18" font-weight="700" fill="#243d35">Day ${dayNumber} · 高度剖面</text><text x="36" y="${top-4}" font-size="12" fill="#53665a">${summary}</text><g transform="translate(0,-${chartShift})"><g class="profile-grid" stroke="#e5ebe9" stroke-width="1" fill="#60736b" font-size="12">${grid}</g><path d="M60 100V300H760" fill="none" stroke="#89988c"/>${paths}${labels}${marks}<text x="780" y="322" fill="#60736b" font-size="11">km</text></g><text x="760" y="${bottom-3}" text-anchor="end" font-size="10" fill="#60736b">Mountain Planner · DEM 估算${day.gaps.length?' · 僅計已知部分':''}</text></svg></div><p>${day.gaps.length?'橫軸為已知路徑累計距離；缺漏未計入，各段分開繪製。':'橫軸：路徑累計水平距離；手動線不代表實際步行距離。縱軸：沿線 DEM 估算；節點海拔使用該節點已取得的 DEM 或重合線形資料。'}${nodes.some(n=>!Number.isFinite(n.elevationMeters))?' 空心點只標示里程，並非零海拔；高度未取得。':''}${allNodes.some(n=>!Number.isFinite(n.distanceMeters))?' 未能定位於線形的行程點：'+allNodes.filter(n=>!Number.isFinite(n.distanceMeters)).map(n=>xml(n.name)).join('、')+'；不推估位置。':''}${day.features.some(f=>f.intermediateCoordinatesUnknown)?' 含跨未定位節點的連續參考線形；中間節點不標示推估位置。':''}</p></section>`;
+ const summary=`水平距離 ${(day.distanceMeters/1000).toFixed(2)} km   ↗ ${(day.ascentMeters==null?'無資料':Math.round(day.ascentMeters))} m   ↘ ${(day.descentMeters==null?'無資料':Math.round(day.descentMeters))} m${day.gaps.length?'（已知部分）':''}`;
+ return `<section class="profile-card"><div class="profile-export-actions"><button type="button" class="secondary" data-profile-export="copy">複製圖片</button><button type="button" class="secondary" data-profile-export="download">下載 PNG</button><span role="status" data-profile-export-status></span></div><div class="profile-chart-scroll"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${titleTop} 800 ${bottom-titleTop}" role="img" aria-label="Day ${dayNumber} 高度剖面圖" style="font-family:system-ui,'Noto Sans TC',sans-serif"><rect x="0" y="${titleTop}" width="800" height="${bottom-titleTop}" rx="12" fill="#fff"/>${renderProfileHeading({title:`Day ${dayNumber} · 高度剖面`,summary,note:distanceNote,color,baseline:top-24})}<g transform="translate(0,-${chartShift})"><g class="profile-grid" stroke="#e5ebe9" stroke-width="1" fill="#60736b" font-size="12">${grid}</g><path d="M60 100V300H760" fill="none" stroke="#89988c"/>${paths}${labels}${marks}<text x="780" y="322" fill="#60736b" font-size="11">km</text></g><text x="760" y="${bottom-3}" text-anchor="end" font-size="10" fill="#60736b">Mountain Planner · DEM 估算${day.gaps.length?' · 僅計已知部分':''}</text></svg></div><p>橫軸為累計水平距離。${day.gaps.length?' 僅計已知線形，缺漏不接線。':''} 手動畫線不代表實際步道。縱軸：沿線 DEM 估算；節點保留自身海拔來源。${nodes.some(n=>!Number.isFinite(n.elevationMeters))?' 空心點只標示里程，並非零海拔；高度未取得。':''}${allNodes.some(n=>!Number.isFinite(n.distanceMeters))?' 未能定位於線形的行程點：'+allNodes.filter(n=>!Number.isFinite(n.distanceMeters)).map(n=>xml(n.name)).join('、')+'；不推估位置。':''}</p></section>`;
 }

@@ -24,7 +24,7 @@ test('confirmed circle splits add up to historical direct edge, and spans across
 test('manual gap excluded from totals and profile never creates a connecting line',()=>{
  const d=day();d.items[3].incoming.kind='manual';const r=resolveItineraryGeometry([d],data).days[0];
  assert.equal(r.gaps.length,1);assert.equal(r.features.length,5);assert.match(formatTerrain(r,{partial:true}),/已知部分/);
- assert.equal((renderTerrainProfile(r).match(/<polyline/g)||[]).length,5);assert.match(renderTerrainProfile(r),/缺漏未計入/);
+ assert.equal((renderTerrainProfile(r).match(/<polyline/g)||[]).length,5);assert.match(renderTerrainProfile(r),/僅計已知線形，缺漏不接線/);
 });
 test('Excel export includes per-leg metrics and daily totals without rewriting user notes',async()=>{
  const cells=new Map(),rows=new Map();const cell=k=>{if(!cells.has(k))cells.set(k,{});return cells.get(k)};

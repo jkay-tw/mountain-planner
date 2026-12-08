@@ -1,7 +1,7 @@
 import {bindNameEnter} from './name-enter.js';
 import {itineraryExportName} from './export-name.js';
 import {bindRouteDrag} from './route-drag.js';
-import {mountReview} from './osm-pilot-review.js?v=gpx25mib1201';
+import {mountReview} from './osm-pilot-review.js?v=gpx-image-1';
 import {joinLegCoordinates} from './dem-profile.js';
 import {attachOsmPlanner} from './osm-planner-integration.js?v=compactedit1123';
 import {addFreeImagery} from './free-imagery.js';
@@ -10,10 +10,11 @@ import {chooseSaveTarget,writeDownload,reportSaveError} from './save-file.js?v=v
 import {placeMapLabels} from './map-label-layout.js?v=daylabels1124';
 import {twd97Label} from './twd97.js?v=v0731';
 import {nodeAliases} from './node-aliases.js?v=aliases1';
-import {resolveItineraryGeometry,geometryToGpx,formatTerrain,renderTerrainProfile,terrainDayColor,distanceMeters} from './itinerary-geometry.js?v=daycolors1124';
+import {resolveItineraryGeometry,geometryToGpx,formatTerrain,terrainDistanceNote,renderTerrainProfile,terrainDayColor,distanceMeters} from './itinerary-geometry.js?v=shared-profile-heading';
+import {mountTrackImageExport} from './track-image-export.js?v=style-icons-2';
 
 // Optional path edits use the host editor callback; map failure must not block the DAY editor.
-export function createItineraryMap({host,getDays,getRoute=()=>null,initialData=null,getNode=()=>null,getExportName=(ext,options)=>itineraryExportName({dayCount:getDays().length},ext,options),onChange=()=>{},onRenameManual=()=>{},onDeleteManual=()=>{}}){
+export function createItineraryMap({host,getDays,getTripName=()=>'',getRoute=()=>null,initialData=null,getNode=()=>null,getExportName=(ext,options)=>itineraryExportName({dayCount:getDays().length},ext,options),onChange=()=>{},onRenameManual=()=>{},onDeleteManual=()=>{}}){
   let data=initialData,map=null,group=null,labelGroup=null,latest=null,ready=null,selectedNode=null;
   let editor=null,imagery=null,osmPlanner=null;
   const hiddenDays=new Set();
@@ -21,17 +22,19 @@ export function createItineraryMap({host,getDays,getRoute=()=>null,initialData=n
   host.innerHTML='<summary>行程地圖與 GPX</summary><div class="geometry-body"><div class="geometry-actions"><button type="button" data-action="load">載入行程地圖</button><button type="button" data-action="fit" disabled>縮放至行程</button><button type="button" data-action="export" disabled>匯出候選 GPX</button><button type="button" data-toggle-profiles aria-expanded="false">每日剖面</button></div><p class="geometry-label-hint">點選節點標籤，可查看海拔與座標</p><div class="geometry-summary"><p data-status role="status">地圖尚未載入。</p><div data-legend class="geometry-legend" aria-label="每日路線圖例"></div></div><ul data-warnings></ul><p data-dem-status role="status" hidden></p><div data-profile class="terrain-profiles" hidden></div><div data-map class="itinerary-map" aria-label="行程候選路徑地圖"></div><div class="geometry-source"><span>地圖 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a> · 高程：<a href="https://rudymap.tw/">魯地圖 DEM</a></span><details><summary>資料來源與說明</summary><p>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>，ODbL 1.0。規劃座標另參考 TWMap、Happyman 與具來源記錄點。參考線形包含 OSM 步行路網與另有標示的山友歷史行跡；不代表即時通行狀態。缺座標或缺線形會逐段提示，統計只計已知部分。OSM 全臺快照：2026-11-03。高度來源：<a href="https://rudymap.tw/">魯地圖 DEM mix v2026</a>，約30m格網估算。</p></details></div></div>';
   const status=host.querySelector('[data-status]'),warnings=host.querySelector('[data-warnings]'),load=host.querySelector('[data-action="load"]'),exp=host.querySelector('[data-action="export"]'),fit=host.querySelector('[data-action="fit"]');
   const profiles=host.querySelector('[data-profile]'),profileToggle=host.querySelector('[data-toggle-profiles]');
+  const imageExport=mountTrackImageExport({host,getSnapshot:()=>({latest,days:getDays(),hiddenDays,tripName:getTripName()}),getExportName,colors});
   profileToggle.onclick=()=>{profiles.hidden=!profiles.hidden;profileToggle.setAttribute('aria-expanded',String(!profiles.hidden))};
   function refresh(){
     if(!data)return;
     latest=resolveItineraryGeometry(getDays(),data);
     const demStatus=host.querySelector('[data-dem-status]');
     if(demStatus&&!demStatus.dataset.busy){const stale=getDays().some((day,index)=>day.items.some(item=>item.demSnapshot&&JSON.stringify(item.demSnapshot.shape)!==JSON.stringify(joinLegCoordinates(latest.days[index].features.filter(f=>f.toItemId===item.id)))));if(stale){demStatus.dataset.transient='true';demStatus.hidden=false;demStatus.textContent='路徑已變更，高度需更新；舊快照不會套用到新線形。';}else if(latest.days.some(day=>day.features.some(f=>!f.profile))){demStatus.dataset.transient='true';demStatus.hidden=false;demStatus.textContent='部分路徑高度尚未取得，可更新 DEM；資料缺漏仍會標示未知。';}else if(demStatus.dataset.transient){demStatus.hidden=true;demStatus.textContent='';delete demStatus.dataset.transient;}}
-    status.textContent=`${(latest.distanceMeters/1000).toFixed(2)} km · ${latest.gaps.length||latest.unlocated.length?`${latest.gaps.length} 段缺漏 · ${latest.unlocated.length} 點未定位`:'路徑完整'}`;
+    status.innerHTML=`水平距離 ${(latest.distanceMeters/1000).toFixed(2)} km · ${latest.gaps.length||latest.unlocated.length?`${latest.gaps.length} 段缺漏 · ${latest.unlocated.length} 點未定位`:'路徑完整'}<small class="distance-note">${terrainDistanceNote(latest)}</small>`;
     warnings.replaceChildren();
     const notes=[...latest.unlocated.map(n=>`${n.name}：${n.note}`),...latest.days.flatMap(d=>d.features.filter(f=>f.routingAmbiguity).map(f=>`Day ${d.dayIndex+1} ${f.from} → ${f.to}：${f.routingAmbiguity}`)),...latest.gaps.map(g=>`Day ${g.dayIndex+1} ${g.from} → ${g.to}：${g.reason}`)];
     for(const message of notes){const li=document.createElement('li');li.textContent=message;warnings.append(li)}
     const hasTracks=latest.days.some(d=>d.features.length);
+    imageExport.update();
     exp.disabled=!hasTracks&&!latest.waypoints.length;exp.textContent=!hasTracks?'匯出節點 GPX':latest.gaps.length?'匯出部分參考 GPX':'匯出參考 GPX';
     host.querySelector('[data-profile]').innerHTML=latest.days.filter(d=>d.features.length||d.gaps.length).map(d=>`<details><summary>Day ${d.dayIndex+1} 高度剖面 · ${formatTerrain(d,{partial:!!d.gaps.length})}</summary>${renderTerrainProfile(d)}</details>`).join('');
     const legend=host.querySelector('[data-legend]');legend.replaceChildren();
@@ -41,7 +44,7 @@ export function createItineraryMap({host,getDays,getRoute=()=>null,initialData=n
       checkbox.type='checkbox';checkbox.checked=!hiddenDays.has(day.dayIndex);checkbox.setAttribute('aria-label',`顯示 Day ${day.dayIndex+1} 路線`);
       checkbox.onchange=()=>{if(checkbox.checked)hiddenDays.delete(day.dayIndex);else hiddenDays.add(day.dayIndex);refresh()};
       swatch.className='geometry-swatch';swatch.style.backgroundColor=colors[day.dayIndex%colors.length];
-      text.textContent=`Day ${day.dayIndex+1} · ${(day.distanceMeters/1000).toFixed(2)} km${day.gaps.length?` · ${day.gaps.length} 段缺漏`:''}`;
+      text.innerHTML=`Day ${day.dayIndex+1} · 水平距離 ${(day.distanceMeters/1000).toFixed(2)} km${day.gaps.length?` · ${day.gaps.length} 段缺漏`:''}<small class="distance-note">${terrainDistanceNote(day)}</small>`;
       label.append(checkbox,swatch,text);legend.append(label);
     }
     if(!map)return;
@@ -168,7 +171,7 @@ export function createItineraryMap({host,getDays,getRoute=()=>null,initialData=n
       group=L.featureGroup().addTo(map);labelGroup=L.layerGroup().addTo(map);
       editor=attachPathEditor({host,map,getDays,getRoute,data,onChange,refitNetwork:(day,toId,force)=>osmPlanner?.refit(day,toId,force)});
       osmPlanner=attachOsmPlanner({host,getDays,data,onChange,onStatus:message=>editor?.setStatus(message)});
-      mountReview(host.querySelector('[data-map]'),map,{layers});
+      mountReview(host.querySelector('[data-map]'),map,{layers,onExportImage:getGpx=>imageExport.openGpx(getGpx)});
     }
     refresh();load.hidden=true;map.invalidateSize();if(group.getBounds().isValid())map.fitBounds(group.getBounds(),{padding:[25,25],maxZoom:16});
   }
